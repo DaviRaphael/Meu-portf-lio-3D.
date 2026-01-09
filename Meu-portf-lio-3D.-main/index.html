@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfólio 3D</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+    body{background:#0f0c29;color:white;overflow-x:hidden;}
+    nav{position:fixed;top:0;width:100%;display:flex;justify-content:center;background:rgba(0,0,0,0.5);padding:15px;z-index:100;}
+    nav a{color:white;text-decoration:none;margin:0 15px;font-weight:bold;}
+    nav a:hover{color:#ff416c;}
+    header{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;}
+    header h1{font-size:3rem;margin-bottom:20px;transition: transform 0.1s ease;}
+    header p{font-size:1.2rem;max-width:600px;}
+    .btn{margin-top:30px;padding:12px 30px;background:#ff416c;border:none;border-radius:50px;color:white;font-weight:bold;cursor:pointer;}
+    section{padding:100px 20px;text-align:center;}
+    section:nth-child(even){background:#1b1b2f;}
+    h2{font-size:2.5rem;margin-bottom:40px;}
+    .projects-container{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;}
+    .project-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(8px);border-radius:15px;padding:20px;width:250px;text-align:left;transition: transform 0.3s, box-shadow 0.3s;}
+    .project-card:hover{transform: translateY(-10px);box-shadow:0 0 25px #ff416c;}
+    .project-card h3{margin-bottom:10px;color:#ff416c;}
+    .project-card a{display:inline-block;margin-top:10px;color:#ff4b2b;text-decoration:none;font-weight:bold;}
+    .project-card a:hover{color:#ff416c;}
+    canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+</style>
+</head>
+<body>
+
+<nav>
+    <a href="#sobre">Sobre</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#contato">Contato</a>
+</nav>
+
+<header>
+    <h1 id="titulo">Meu Portfólio</h1>
+    <p>Landing page moderna com partículas, cards animados e efeito 3D!</p>
+    <button class="btn" onclick="document.getElementById('sobre').scrollIntoView({behavior:'smooth'})">Descubra Mais</button>
+    <canvas id="particleCanvas"></canvas>
+</header>
+
+<section id="sobre">
+    <h2>Sobre Mim</h2>
+    <p>Sou um desenvolvedor apaixonado por tecnologia e design. Aqui mostro meus projetos de forma moderna e interativa!</p>
+</section>
+
+<section id="projetos">
+    <h2>Meus Projetos</h2>
+    <div class="projects-container" id="projects"></div>
+</section>
+
+<section id="contato">
+    <h2>Contato</h2>
+    <p>Email: daviraphael2008@gmail.com | LinkedIn:  <a href="https://www.linkedin.com/in/davi-raphael-86817837a/" style="color:#ff416c;">Meu Perfil</a></p>
+</section>
+
+<script>
+    // Título 3D
+    const titulo = document.getElementById('titulo');
+    document.addEventListener('mousemove', e=>{
+        const x = (window.innerWidth/2 - e.pageX)/25;
+        const y = (window.innerHeight/2 - e.pageY)/25;
+        titulo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+
+    // Partículas
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    for(let i=0;i<100;i++){
+        particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2+1, dx:(Math.random()-0.5)*1, dy:(Math.random()-0.5)*1});
+    }
+
+    function animate(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for(let p of particles){
+            p.x += p.dx; p.y += p.dy;
+            if(p.x<0||p.x>canvas.width)p.dx*=-1;
+            if(p.y<0||p.y>canvas.height)p.dy*=-1;
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+            ctx.fillStyle="#ff416c";
+            ctx.fill();
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+    window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+
+    // Projetos
+    const projetos = [
+        {title:"Projeto 1", desc:"Esse projeto foi feito por mim, aleatoriamente.", link:"https://github.com/DaviRaphael/Clone-da-netflix"},
+        {title:"Projeto 2", desc:"Esse projeto foi feito por mim, aleatoriamente.", link:"https://github.com/DaviRaphael/lista-de-tarefas"},
+        {title:"Projeto 3", desc:"Projeto feito no curso do alura.", link:"https://github.com/DaviRaphael/Flashcard"}
+    ];
+    const container = document.getElementById('projects');
+    projetos.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <a href="${p.link}" target="_blank">Ver Projeto</a>
+        `;
+        container.appendChild(card);
+    });
+</script>
+
+</body>
+</html>
